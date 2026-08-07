@@ -119,7 +119,15 @@ The test launches `com.android.settings`, validates the current Android package,
 
 ## Expected current result
 
-The browse and showtime scenarios should pass. If GSC continues to require authentication immediately after selecting a showtime, the seat-selection and negative-validation scenarios produce descriptive skips. This is an external guest-journey restriction, not a false pass, and no credentials or purchase action are attempted.
+The browse and showtime scenarios do not require authentication. To exercise the ticket/seat and negative-validation stages, supply a dedicated sample account through environment variables:
+
+```powershell
+$env:GSC_MOBILE="your Malaysian mobile number without +60"
+$env:GSC_PASSWORD="your sample-account password"
+npx playwright test tests/continue-booking.spec.ts tests/booking-validation.spec.ts --headed --project=desktop-chromium
+```
+
+Credentials are never stored in the repository. Credential-bearing tests disable screenshots, video, and traces to prevent values appearing in artifacts. Without both variables, those scenarios report a descriptive skip at login. With the sample account, negative validation verifies that the browser remains at ticket/seat selection when no valid selection or Continue control exists. Continuation still reports a descriptive skip when the current auditorium does not expose a reliable available-seat selector. No purchase or payment action is attempted.
 
 ## React test dashboard
 

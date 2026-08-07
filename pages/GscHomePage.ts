@@ -62,8 +62,10 @@ export class GscHomePage {
 
   async selectFirstAvailableMovie(): Promise<{ bookingPage: Page; title: string }> {
     const { buyNow, card, title } = await this.firstAvailableMovie();
-    await card.hover({ force: true });
-    await expect(buyNow).toBeVisible();
+    await expect(async () => {
+      await card.hover();
+      await expect(buyNow).toBeVisible({ timeout: 2_000 });
+    }).toPass({ timeout: 15_000 });
 
     if (await buyNow.getAttribute('target') === '_blank') {
       const [bookingPage] = await Promise.all([

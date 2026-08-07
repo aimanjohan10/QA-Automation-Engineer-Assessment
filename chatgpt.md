@@ -11,9 +11,9 @@ Maintain a safe Playwright TypeScript suite for the public GSC guest-booking jou
 3. Select the first visible and enabled live movie, date, cinema, and showtime. Do not hard-code inventory that can expire.
 4. Prefer accessible roles, labels, URLs, and stable application classes. Never use generated Angular `_ngcontent-*` attributes.
 5. Use Playwright auto-waiting, web-first assertions, and navigation waits. Do not add arbitrary `waitForTimeout` calls.
-6. Use only the guest journey. Do not add or store GSC credentials, personal data, or payment data.
+6. Use the guest journey by default. Authenticated ticket/seat coverage may use a dedicated sample account only through `GSC_MOBILE` and `GSC_PASSWORD`; never add or store credentials, personal data, or payment data.
 7. Select no more than one seat. Never click a confirmation, purchase, or payment button.
-8. When GSC redirects guests to login before ticket/seat selection, use a descriptive runtime skip rather than a false pass.
+8. When GSC redirects to login and authentication environment variables are absent, use a descriptive runtime skip rather than a false pass.
 9. Preserve screenshots, video, the HTML report, and failure traces as execution evidence.
 10. Verify changes with `npx playwright test --list` and an appropriate headed run before delivery.
 11. Keep Postman and k6 deterministic by targeting the local `qa-api` service; do not performance-test the public GSC production site.
