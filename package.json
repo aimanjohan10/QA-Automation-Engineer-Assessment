@@ -1,0 +1,25 @@
+{
+  "name": "qa-assessment",
+  "version": "1.0.0",
+  "description": "Playwright end-to-end coverage for the GSC guest booking journey",
+  "main": "index.js",
+  "scripts": {
+    "test:playwright": "playwright test",
+    "test:playwright:ui": "playwright test --ui",
+    "test:gsc": "playwright test --project=desktop-chromium",
+    "test:gsc:headed": "playwright test --project=desktop-chromium --headed",
+    "test:load": "k6 run load-tests/health-load-test.js",
+    "check:appium": "appium driver list --installed"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "type": "commonjs",
+  "devDependencies": {
+    "@playwright/test": "^1.62.1",
+    "@types/node": "^26.1.2"
+  },
+  "dependencies": {
+    "express": "^5.2.1"
+  }
+}
