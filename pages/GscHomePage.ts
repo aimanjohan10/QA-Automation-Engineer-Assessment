@@ -21,8 +21,16 @@ export class GscHomePage {
     await expect(this.nowShowingTab).toHaveAttribute('aria-selected', 'true');
   }
 
-  async firstAvailableMovie(): Promise<{ buyNow: Locator; title: string }> {
+  async firstAvailableMovie(): Promise<{ buyNow: Locator; card: Locator; title: string }> {
     await this.nowShowingTab.scrollIntoViewIfNeeded();
+    await this.page.evaluate(() => {
+      document.querySelectorAll<HTMLElement>('.swiper').forEach((element) => {
+        const swiper = (element as HTMLElement & {
+          swiper?: { autoplay?: { stop: () => void } };
+        }).swiper;
+        swiper?.autoplay?.stop();
+      });
+    });
     const links = this.nowShowingPanel.locator(
       'a[href*="epaymentwebapp.gsc.com.my"][href*="showtime"]',
     ).filter({ hasText: /buy now/i });
@@ -35,27 +43,42 @@ export class GscHomePage {
       const link = links.nth(index);
       const card = link.locator('xpath=ancestor::*[contains(@class, "swiper-slide")][1]');
       const image = card.locator('img[alt]').first();
-      if (!(await image.isVisible())) continue;
+      const fullyInViewport = await image.evaluate((element) => {
+        const bounds = element.getBoundingClientRect();
+        return bounds.left >= 0 && bounds.right <= window.innerWidth;
+      });
+      if (!(await image.isVisible()) || !fullyInViewport) continue;
       // The card's enabled link is revealed by a continuously moving carousel overlay.
       if (!(await link.isEnabled())) continue;
 
       const title = (await image.getAttribute('alt'))?.replace(/\s*(movie poster.*|—.*)$/i, '').trim()
         || (await card.innerText()).replace(/buy now|view more/gi, '').trim().split('\n')[0]
         || 'Selected movie';
-      return { buyNow: link, title };
+      return { buyNow: link, card, title };
     }
 
     throw new Error('No visible, enabled Buy Now link was found in Now Showing.');
   }
 
-  async selectFirstAvailableMovie(): Promise<string> {
-    const { buyNow, title } = await this.firstAvailableMovie();
-    // GSC opens Buy Now in a new tab. Keep the test in one page while still exercising the click.
-    await buyNow.evaluate((element) => element.removeAttribute('target'));
+  async selectFirstAvailableMovie(): Promise<{ bookingPage: Page; title: string }> {
+    const { buyNow, card, title } = await this.firstAvailableMovie();
+    await card.hover({ force: true });
+    await expect(buyNow).toBeVisible();
+
+    if (await buyNow.getAttribute('target') === '_blank') {
+      const [bookingPage] = await Promise.all([
+        this.page.context().waitForEvent('page'),
+        buyNow.click(),
+      ]);
+      await bookingPage.waitForLoadState('domcontentloaded');
+      await expect(bookingPage).toHaveURL(/epaymentwebapp\.gsc\.com\.my/);
+      return { bookingPage, title };
+    }
+
     await Promise.all([
       this.page.waitForURL(/epaymentwebapp\.gsc\.com\.my/, { timeout: 30_000 }),
-      buyNow.dispatchEvent('click'),
+      buyNow.click(),
     ]);
-    return title;
+    return { bookingPage: this.page, title };
   }
 }

@@ -25,7 +25,7 @@ app.post('/api/run/:id', (request, response) => {
   if (!scenario) return response.status(404).json({ error: 'Unknown scenario.' });
   if (currentRun.status === 'running') return response.status(409).json({ error: 'A test is already running. Wait for it to finish.' });
 
-  currentRun = { status: 'running', output: `Starting ${scenario.file} in headed mode…\n`, scenarioId: scenario.id, scenarioName: scenario.name };
+  currentRun = { status: 'running', output: `Starting ${scenario.file} in headed mode...\n`, scenarioId: scenario.id, scenarioName: scenario.name };
   const child = spawn(playwright, ['test', scenario.file, '--headed', '--project=desktop-chromium'], {
     cwd: root,
     windowsHide: false,
@@ -42,7 +42,8 @@ app.post('/api/run/:id', (request, response) => {
     currentRun.status = 'failed';
   });
   child.on('close', (code) => {
-    currentRun.status = code === 0 ? 'passed' : 'failed';
+    const wasSkipped = /\b\d+ skipped\b/i.test(currentRun.output);
+    currentRun.status = code !== 0 ? 'failed' : wasSkipped ? 'skipped' : 'passed';
     append(`\nProcess finished with exit code ${code}.`);
   });
 

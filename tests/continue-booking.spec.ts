@@ -9,7 +9,7 @@ test('select one seat and continue no further than review or checkout', async ({
   const seat = await booking.selectOneAvailableSeat();
   test.skip(!seat, 'The current auditorium does not expose a reliable available-seat DOM selector.');
 
-  await expect(page.locator('body')).toContainText(seat!);
+  await expect(booking.page.locator('body')).toContainText(seat!);
   expect(await booking.totalAmount()).toBeGreaterThan(0);
   await booking.verifySelectionSummary([
     selection.movie,
@@ -18,5 +18,5 @@ test('select one seat and continue no further than review or checkout', async ({
     selection.showtime,
   ]);
   await booking.continueToReview();
-  await expect(page).toHaveURL(/review|checkout|login/i);
+  await expect(booking.page).toHaveURL(/review|checkout|login/i);
 });

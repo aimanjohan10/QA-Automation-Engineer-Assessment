@@ -6,8 +6,8 @@ test('browse Now Showing and open the first bookable movie', async ({ page }) =>
   await home.open();
   await home.verifyLoaded();
   await home.firstAvailableMovie();
-  await home.selectFirstAvailableMovie();
+  const { bookingPage } = await home.selectFirstAvailableMovie();
 
-  await expect(page).toHaveURL(/epaymentwebapp\.gsc\.com\.my/);
-  await expect(page.locator('body')).not.toBeEmpty();
+  await expect(bookingPage).toHaveURL(/epaymentwebapp\.gsc\.com\.my/);
+  await expect(bookingPage.locator('body')).not.toBeEmpty();
 });

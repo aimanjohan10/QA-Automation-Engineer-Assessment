@@ -10,12 +10,12 @@ export async function reachBookingStage(page: Page): Promise<{
   const home = new GscHomePage(page);
   await home.open();
   await home.verifyLoaded();
-  await home.selectFirstAvailableMovie();
+  const { bookingPage } = await home.selectFirstAvailableMovie();
 
-  const showtimes = new ShowtimePage(page);
+  const showtimes = new ShowtimePage(bookingPage);
   await showtimes.verifyLoaded();
   await showtimes.selectFirstAvailableDate();
   const selection = await showtimes.selectFirstEnabledShowtime();
-  await expect(page).toHaveURL(/epaymentwebapp\.gsc\.com\.my/);
-  return { booking: new BookingPage(page), selection };
+  await expect(bookingPage).toHaveURL(/epaymentwebapp\.gsc\.com\.my/);
+  return { booking: new BookingPage(bookingPage), selection };
 }

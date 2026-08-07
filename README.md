@@ -45,7 +45,8 @@ npx playwright test -g "select a dynamic date" --headed
 npx playwright show-report
 ```
 
-Reports are written to `playwright-report/`. Screenshots and videos are retained under `test-results/` for interview evidence and failure diagnosis; traces are retained when a test fails.
+Reports are written to `playwright-report/`. Failure screenshots, videos, and traces are retained under `test-results/`; GitHub Actions uploads them as downloadable evidence.
+The GitHub Actions browser matrix is serialized to prevent concurrent live booking journeys. CI retries one failed live-site test once.
 
 ## Safety and live-site behavior
 
@@ -111,6 +112,10 @@ The test launches `com.android.settings`, validates the current Android package,
 - the React dashboard production build;
 - an Android emulator with Appium and UiAutomator2;
 - uploaded Playwright, Newman, and Appium artifacts.
+
+## Dependency audit note
+
+`npm audit` currently reports transitive advisories under Newman/Postman runtime packages and the Appium UiAutomator2 extension. npm's proposed complete fix force-downgrades Newman to the breaking `2.1.2` release, so this project deliberately does not apply `npm audit fix --force`. Keep Newman and the Appium driver updated, process only trusted local collections, and review upstream releases before submission.
 
 ## Expected current result
 
