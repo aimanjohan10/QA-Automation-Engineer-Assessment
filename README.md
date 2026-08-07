@@ -2,6 +2,17 @@
 
 Four independent end-to-end scenarios cover browsing movies, selecting a dynamic date/cinema/showtime, continuing a booking with one seat, and negative validation. Tests use the public guest journey and never click a confirmation or payment action.
 
+## Coverage
+
+| Layer | Tooling | Implementation |
+| --- | --- | --- |
+| Web | Playwright + TypeScript | GSC page objects and four scenarios |
+| Cross-browser | Chromium, Firefox, WebKit | Three serial Playwright projects |
+| API | Postman + Newman | Five local API requests with positive, contract, and negative assertions |
+| Performance | k6 | Thresholded health and movie-list load scenario |
+| Mobile | Appium + UiAutomator2 | Native Android Settings navigation smoke test |
+| CI/CD | GitHub Actions | Browser matrix, API, k6, dashboard, and Android emulator jobs |
+
 ## Run
 
 ```powershell
@@ -17,6 +28,9 @@ Other useful commands:
 ```powershell
 # Run all GSC tests
 npm run test:gsc
+
+# Run the complete Chromium, Firefox, and WebKit matrix
+npm run test:cross-browser
 
 # Run all GSC tests explicitly headed
 npm run test:gsc:headed
@@ -42,6 +56,61 @@ Reports are written to `playwright-report/`. Screenshots and videos are retained
 - As of the last DOM inspection, GSC redirects guests to `/login` immediately after showtime selection. Seat and negative-validation tests therefore report a descriptive skip at that boundary. They will exercise later stages automatically if GSC restores a guest path and compatible DOM controls are present.
 
 Because movie inventory and the booking UI are third-party live data, a run requires internet access and at least one bookable movie/showtime.
+
+## API tests with Postman
+
+The collection targets a deterministic local Express API. The Newman runner starts and stops that API automatically:
+
+```powershell
+npm run test:api
+```
+
+The collection and environment can also be imported from `postman/` into the Postman desktop application. Newman writes JUnit evidence to `test-results/newman-results.xml`.
+
+## Performance tests with k6
+
+Install [k6](https://grafana.com/docs/k6/latest/set-up/install-k6/), then use two terminals:
+
+```powershell
+# Terminal 1
+npm run api:start
+
+# Terminal 2
+npm run test:load
+```
+
+The defaults run 5 virtual users for 15 seconds. Override them with `VUS`, `DURATION`, and `BASE_URL`. Thresholds require under 1% failed requests, p95 below 500 ms, and over 99% successful checks.
+
+## Android mobile test with Appium
+
+Prerequisites are Java, Android SDK/platform tools, and a running Android emulator or connected device with USB debugging enabled.
+
+```powershell
+# One-time driver installation
+npm run appium:install-driver
+
+# Confirm UiAutomator2 is installed
+npm run check:appium
+
+# Terminal 1: start Appium
+npm run appium:start
+
+# Terminal 2: run the native Settings test
+npm run test:appium
+```
+
+The test launches `com.android.settings`, validates the current Android package, navigates into Network/Connections, asserts the page source, saves `test-results/appium-android-settings.png`, and closes the session.
+
+## CI/CD
+
+`.github/workflows/qa.yml` runs on pushes, pull requests, and manual dispatch. It includes:
+
+- independent Chromium, Firefox, and WebKit jobs;
+- Newman API contract tests with JUnit evidence;
+- a k6 threshold job;
+- the React dashboard production build;
+- an Android emulator with Appium and UiAutomator2;
+- uploaded Playwright, Newman, and Appium artifacts.
 
 ## Expected current result
 

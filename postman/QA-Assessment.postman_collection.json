@@ -1,0 +1,61 @@
+{
+  "info": {
+    "_postman_id": "5a638465-e56b-4c59-a28e-qaassessment01",
+    "name": "QA Assessment API",
+    "description": "Positive and negative contract tests for the deterministic local QA API.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "item": [
+    {
+      "name": "Health check",
+      "request": { "method": "GET", "url": { "raw": "{{baseUrl}}/api/health", "host": ["{{baseUrl}}"], "path": ["api", "health"] } },
+      "event": [{ "listen": "test", "script": { "exec": [
+        "pm.test('returns HTTP 200', () => pm.response.to.have.status(200));",
+        "pm.test('returns the healthy service contract', () => { const body = pm.response.json(); pm.expect(body.status).to.eql('ok'); pm.expect(body.service).to.eql('qa-assessment-api'); });",
+        "pm.test('responds in under 500ms', () => pm.expect(pm.response.responseTime).to.be.below(500));"
+      ] } }]
+    },
+    {
+      "name": "List movies",
+      "request": { "method": "GET", "url": { "raw": "{{baseUrl}}/api/movies", "host": ["{{baseUrl}}"], "path": ["api", "movies"] } },
+      "event": [{ "listen": "test", "script": { "exec": [
+        "pm.test('returns movie inventory', () => { pm.response.to.have.status(200); const body = pm.response.json(); pm.expect(body.count).to.be.above(0); pm.expect(body.data).to.be.an('array'); });",
+        "pm.test('movie contract is valid', () => { const movie = pm.response.json().data[0]; pm.expect(movie).to.have.all.keys('id', 'title', 'rating', 'available'); });"
+      ] } }]
+    },
+    {
+      "name": "Create booking quote",
+      "request": {
+        "method": "POST",
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "body": { "mode": "raw", "raw": "{\n  \"movieId\": 1,\n  \"tickets\": 1\n}" },
+        "url": { "raw": "{{baseUrl}}/api/booking-quotes", "host": ["{{baseUrl}}"], "path": ["api", "booking-quotes"] }
+      },
+      "event": [{ "listen": "test", "script": { "exec": [
+        "pm.test('creates a quote without purchasing', () => pm.response.to.have.status(201));",
+        "pm.test('calculates a positive MYR total', () => { const body = pm.response.json(); pm.expect(body.currency).to.eql('MYR'); pm.expect(body.tickets).to.eql(1); pm.expect(body.total).to.be.above(0); });"
+      ] } }]
+    },
+    {
+      "name": "Reject invalid quote",
+      "request": {
+        "method": "POST",
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "body": { "mode": "raw", "raw": "{\n  \"movieId\": 1,\n  \"tickets\": 0\n}" },
+        "url": { "raw": "{{baseUrl}}/api/booking-quotes", "host": ["{{baseUrl}}"], "path": ["api", "booking-quotes"] }
+      },
+      "event": [{ "listen": "test", "script": { "exec": [
+        "pm.test('returns HTTP 400', () => pm.response.to.have.status(400));",
+        "pm.test('returns a useful validation error', () => pm.expect(pm.response.json().error).to.include('tickets'));"
+      ] } }]
+    },
+    {
+      "name": "Unknown movie",
+      "request": { "method": "GET", "url": { "raw": "{{baseUrl}}/api/movies/999", "host": ["{{baseUrl}}"], "path": ["api", "movies", "999"] } },
+      "event": [{ "listen": "test", "script": { "exec": [
+        "pm.test('returns HTTP 404', () => pm.response.to.have.status(404));",
+        "pm.test('does not leak implementation details', () => pm.expect(pm.response.json()).to.eql({ error: 'Movie not found' }));"
+      ] } }]
+    }
+  ]
+}

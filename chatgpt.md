@@ -16,6 +16,9 @@ Maintain a safe Playwright TypeScript suite for the public GSC guest-booking jou
 8. When GSC redirects guests to login before ticket/seat selection, use a descriptive runtime skip rather than a false pass.
 9. Preserve screenshots, video, the HTML report, and failure traces as execution evidence.
 10. Verify changes with `npx playwright test --list` and an appropriate headed run before delivery.
+11. Keep Postman and k6 deterministic by targeting the local `qa-api` service; do not performance-test the public GSC production site.
+12. Mobile tests may use only the Android system Settings application unless an explicitly authorised test APK is supplied.
+13. Keep the GitHub Actions jobs independently runnable so one testing layer does not hide results from another.
 
 ## Interview demonstration
 

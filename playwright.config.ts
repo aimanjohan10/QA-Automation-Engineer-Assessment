@@ -31,5 +31,19 @@ export default defineConfig({
         headless: Boolean(process.env.CI),
       },
     },
+    {
+      name: 'desktop-firefox',
+      use: {
+        browserName: 'firefox',
+        headless: Boolean(process.env.CI),
+      },
+    },
+    {
+      name: 'desktop-webkit',
+      use: {
+        browserName: 'webkit',
+        headless: Boolean(process.env.CI),
+      },
+    },
   ],
 });
