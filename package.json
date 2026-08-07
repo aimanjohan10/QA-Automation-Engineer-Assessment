@@ -8,6 +8,8 @@
     "test:playwright:ui": "playwright test --ui",
     "test:gsc": "playwright test --project=desktop-chromium",
     "test:gsc:headed": "playwright test --project=desktop-chromium --headed",
+    "dashboard:build": "vite build --config dashboard/vite.config.mjs",
+    "dashboard": "npm run dashboard:build && node dashboard/server.js",
     "test:load": "k6 run load-tests/health-load-test.js",
     "check:appium": "appium driver list --installed"
   },
@@ -17,9 +19,13 @@
   "type": "commonjs",
   "devDependencies": {
     "@playwright/test": "^1.62.1",
-    "@types/node": "^26.1.2"
+    "@types/node": "^26.1.2",
+    "@vitejs/plugin-react": "^6.0.5",
+    "vite": "^8.2.1"
   },
   "dependencies": {
-    "express": "^5.2.1"
+    "express": "^5.2.1",
+    "react": "^19.2.8",
+    "react-dom": "^19.2.8"
   }
 }

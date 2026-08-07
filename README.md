@@ -46,3 +46,13 @@ Because movie inventory and the booking UI are third-party live data, a run requ
 ## Expected current result
 
 The browse and showtime scenarios should pass. If GSC continues to require authentication immediately after selecting a showtime, the seat-selection and negative-validation scenarios produce descriptive skips. This is an external guest-journey restriction, not a false pass, and no credentials or purchase action are attempted.
+
+## React test dashboard
+
+Build and start the optional local dashboard:
+
+```powershell
+npm run dashboard
+```
+
+Open `http://127.0.0.1:4173`. The dashboard lists all four scenarios and can launch one individual test in a visible Chromium window. It displays the current status and recent Playwright output. Only the predefined test files are accepted, and a second run is blocked while a test is active.
